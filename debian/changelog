@@ -1,3 +1,10 @@
+meqtrees-cattery (1.7.9-2kern2) jammy; urgency=medium
+
+  [ Athanaseus Javas Ramaila ]
+  * Build for jammy
+
+ -- KERN packaging <packaging@kernsuite.info>  Sun, 07 Apr 2024 09:55:12 +0000
+
 meqtrees-cattery (1.7.9-2kern1) focal; urgency=medium
 
   [ Athanaseus Javas Ramaila ]
