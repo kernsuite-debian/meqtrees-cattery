@@ -2,7 +2,7 @@ Source: meqtrees-cattery
 Section: python
 Priority: extra
 Maintainer: KERN packaging <packaging@kernsuite.info>
-Build-Depends: debhelper (>= 11),
+Build-Depends: debhelper-compat (= 13),
                dh-python,
                makems,
                libqdbm-dev,
@@ -12,9 +12,9 @@ Build-Depends: debhelper (>= 11),
                python3-astro-kittens,
                python3-six,
                python3-meqtrees-timba
-Standards-Version: 4.6.1
+Standards-Version: 4.6.2.0
 Homepage: https://github.com/ska-sa/meqtrees-cattery
-X-Python3-Version: >=3.6
+X-Python3-Version: >=3.10
 
 Package: python3-meqtrees-cattery
 Architecture: any
