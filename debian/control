@@ -12,9 +12,9 @@ Build-Depends: debhelper-compat (= 13),
                python3-astro-kittens,
                python3-six,
                python3-meqtrees-timba
-Standards-Version: 4.6.2.0
+Standards-Version: 4.7.2.0
 Homepage: https://github.com/ska-sa/meqtrees-cattery
-X-Python3-Version: >=3.10
+X-Python3-Version: >=3.12
 
 Package: python3-meqtrees-cattery
 Architecture: any

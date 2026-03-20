@@ -1,3 +1,11 @@
+meqtrees-cattery (1.8.0-1kern1) noble; urgency=medium
+
+  [ Athanaseus Javas Ramaila ]
+  * New upstream version 1.8.0
+  * Build for noble
+
+ -- KERN packaging <packaging@kernsuite.info>  Fri, 20 Mar 2026 11:13:32 +0100
+
 meqtrees-cattery (1.7.9-2kern2) jammy; urgency=medium
 
   [ Athanaseus Javas Ramaila ]
