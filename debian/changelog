@@ -1,3 +1,14 @@
+meqtrees-cattery (1.8.0-2kern1) noble; urgency=medium
+
+  [ Athanaseus Javas Ramaila ]
+  * Make Purr optional in Calico.
+  * Fix StefCal DataTiler and Calico Flagger for newer numpy.
+  * Replace past.builtins.cmp, which fails on Python 3.12.
+  * Depend on python3-astro-tigger-lsm.
+  * Drop the .install file that shipped a second copy of Cattery.
+
+ -- KERN packaging <packaging@kernsuite.info>  Fri, 27 Nov 2026 08:24:35 +0000
+
 meqtrees-cattery (1.8.0-1kern1) noble; urgency=medium
 
   [ Athanaseus Javas Ramaila ]

@@ -1,1 +1,4 @@
 Py3-Forloop-Syntax.patch
+optional-purr-and-datatiler.patch
+replace-past-cmp.patch
+numpy-bool-alias.patch

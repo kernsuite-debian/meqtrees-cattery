@@ -1,0 +1,161 @@
+Description: Replace past.builtins.cmp with a local definition
+ The past module (python3-future 0.18 in Ubuntu 24.04) imports imp, which
+ Python 3.12 removed, so StefCal, Meow and the LSM code failed with
+ "No module named imp". cmp is the only thing Cattery uses from past.
+Author: KERN packaging <packaging@kernsuite.info>
+Forwarded: no
+Last-Update: 2026-11-27
+---
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Calico/OMS/StefCal/Pyxides/stefcal.py b/Cattery/Calico/OMS/StefCal/Pyxides/stefcal.py
+--- a/Cattery/Calico/OMS/StefCal/Pyxides/stefcal.py	2026-11-27 10:15:48.947100092 +0000
++++ b/Cattery/Calico/OMS/StefCal/Pyxides/stefcal.py	2026-11-27 10:15:48.997100095 +0000
+@@ -248,7 +248,7 @@
+ 
+ def _cmp_antenna (sa,sb):
+   """Helper function to sort antenna names. Try numeric compare first, fall back to text compare if failed""";
+-  from past.builtins import cmp
++  cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+   try:
+     return cmp(int(sa),int(sb));
+   except:
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Calico/OMS/StefCal/StefCal.py b/Cattery/Calico/OMS/StefCal/StefCal.py
+--- a/Cattery/Calico/OMS/StefCal/StefCal.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Calico/OMS/StefCal/StefCal.py	2026-11-27 10:15:48.998100095 +0000
+@@ -246,7 +246,7 @@
+     self._ifrs = [ tuple(x.split(':')) for x in self.ifrs ];
+     # make list of ifrs sorted by baselines
+     self.ifr_by_baseline = list(zip(self._ifrs,self.baselines));
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     self.ifr_by_baseline.sort(key=cmp_to_key(lambda x,y:cmp(x[1],y[1])));
+     # parse set of solvable ifrs
+@@ -1188,7 +1188,7 @@
+     
+     if _verbosity.verbose>3:
+       dprint(4,"noise estimates by baseline:");
+-      from past.builtins import cmp
++      cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+       from functools import cmp_to_key
+       npq = sorted([ (n,pq) for pq,n in noise.items() ],key=cmp_to_key(lambda x,y:cmp(numpy.mean(x[0]),numpy.mean(y[0]))));
+       for n,pq in npq:
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Calico/OMS/solvable_sky_jones.py b/Cattery/Calico/OMS/solvable_sky_jones.py
+--- a/Cattery/Calico/OMS/solvable_sky_jones.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Calico/OMS/solvable_sky_jones.py	2026-11-27 10:15:48.996100095 +0000
+@@ -195,7 +195,7 @@
+       subgroups_offdiag.append(ParmGroup.Subgroup(src.name,sgoff));
+ 
+     # re-sort by name
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     subgroups_diag.sort(key=cmp_to_key(lambda a,b:cmp(a.name,b.name)));
+     subgroups_offdiag.sort(key=cmp_to_key(lambda a,b:cmp(a.name,b.name)));
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Calico/ParmTables.py b/Cattery/Calico/ParmTables.py
+--- a/Cattery/Calico/ParmTables.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Calico/ParmTables.py	2026-11-27 10:15:48.996100095 +0000
+@@ -34,7 +34,7 @@
+ 
+ def cmp_qualified_names (a,b):
+   """compares two qualified names: splits them at ':', and comparing the subfields in a numeric sense""";
+-  from past.builtins import cmp
++  cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+   return cmp(list(map(_int_or_str,a.split(':'))),list(map(_int_or_str,b.split(':'))));
+ 
+ def sort_qualified_names (inlist):
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Calico/calico-stefcal.py b/Cattery/Calico/calico-stefcal.py
+--- a/Cattery/Calico/calico-stefcal.py	2026-11-27 10:15:48.951100092 +0000
++++ b/Cattery/Calico/calico-stefcal.py	2026-11-27 10:15:48.995100095 +0000
+@@ -245,7 +245,7 @@
+     dg_groups += [ (src.name,[src]) for src in dg_sources if not src.get_attr(diffgain_group,None) ];
+     # now sort by brightness
+     flux_dgg = [ (sum([src.get_attr('Iapp',0) or src.get_attr('I') for src in dgg[1]]),dgg) for dgg in dg_groups ];
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     flux_dgg.sort(key=cmp_to_key(lambda a,b:cmp(b[0],a[0])));
+     diffgain_labels = [ dgg[0] for flux,dgg in flux_dgg ];
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/LSM/LSM.py b/Cattery/LSM/LSM.py
+--- a/Cattery/LSM/LSM.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/LSM/LSM.py	2026-11-27 10:15:49.002100095 +0000
+@@ -2222,7 +2222,7 @@
+   f.write("## name h m s d m s I Q U V spectral_index RM extent_X(rad) extent_Y(rad) pos_angle(rad) freq0\n");
+   # sort list by I fluxes
+   plist = [ (pu,pu.getEssentialParms(ns)[2]) for pu in plist ];
+-  from past.builtins import cmp
++  cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+   from functools import cmp_to_key
+   plist.sort(key=cmp_to_key(lambda a,b:cmp(b[1],a[1])));
+   for pu,iflux in plist:
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Meow/Bookmarks.py b/Cattery/Meow/Bookmarks.py
+--- a/Cattery/Meow/Bookmarks.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Meow/Bookmarks.py	2026-11-27 10:15:48.998100095 +0000
+@@ -171,7 +171,7 @@
+   if not sorted:
+     nodes = list(nodes);
+     global _int_or_str;
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     nodes.sort(key=cmp_to_key(lambda a,b:
+       cmp(list(map(_int_or_str,a.name.split(':'))),list(map(_int_or_str,b.name.split(':'))))));
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Meow/LSM.py b/Cattery/Meow/LSM.py
+--- a/Cattery/Meow/LSM.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Meow/LSM.py	2026-11-27 10:15:49.000100095 +0000
+@@ -254,7 +254,7 @@
+       # append to list
+       srclist.append((pu.name,direction,pu,I,Iapp));
+     # sort list by decreasing apparent flux
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     srclist.sort(key=cmp_to_key(lambda a,b:cmp(b[4],a[4])));
+     
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Meow/MSUtils.py b/Cattery/Meow/MSUtils.py
+--- a/Cattery/Meow/MSUtils.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Meow/MSUtils.py	2026-11-27 10:15:48.999100095 +0000
+@@ -1513,7 +1513,7 @@
+           order = [];
+         # form up "natural" order by comparing bitmasks
+         bitwise_order = list(self.bits.keys());
+-        from past.builtins import cmp
++        cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+         from functools import cmp_to_key
+         bitwise_order.sort(key=cmp_to_key(lambda a,b:cmp(self.bits[a],self.bits[b])));
+         # if an order is specified, make sure it is actually valid,
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Meow/MeqMaker.py b/Cattery/Meow/MeqMaker.py
+--- a/Cattery/Meow/MeqMaker.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Meow/MeqMaker.py	2026-11-27 10:15:49.000100095 +0000
+@@ -1415,7 +1415,7 @@
+         attrs['Rs'] = R*3600;
+       # sort attributes by decreasing length (to make sure that %xyz is replaced before %xy).
+       attrkeys = list(attrs.keys());
+-      from past.builtins import cmp
++      cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+       from functools import cmp_to_key
+       attrkeys.sort(key=cmp_to_key(lambda a,b:cmp(len(b),len(a))));
+       # now for each attribute, replace entry in format string
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Meow/ParmGroup.py b/Cattery/Meow/ParmGroup.py
+--- a/Cattery/Meow/ParmGroup.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Meow/ParmGroup.py	2026-11-27 10:15:48.998100095 +0000
+@@ -298,7 +298,7 @@
+     def int_or_str(x):
+       try: return int(x);
+       except: return x;
+-    from past.builtins import cmp
++    cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+     from functools import cmp_to_key
+     sorted_members.sort(key=cmp_to_key(lambda a,b:
+         cmp(list(map(int_or_str,a.name.split(':'))),list(map(int_or_str,b.name.split(':'))))));
+diff -ruN --no-dereference -x __pycache__ -x '*.pyc' a/Cattery/Siamese/OMS/Utils.py b/Cattery/Siamese/OMS/Utils.py
+--- a/Cattery/Siamese/OMS/Utils.py	2026-03-17 11:27:27.000000000 +0000
++++ b/Cattery/Siamese/OMS/Utils.py	2026-11-27 10:15:49.002100095 +0000
+@@ -186,7 +186,7 @@
+   filename = filename_pattern;
+   # loop over substitutions, longest to shortest
+   # delimit substitutions with "\n" so that they don't interfere with subsequent word boundaries
+-  from past.builtins import cmp
++  cmp = lambda a, b: (a > b) - (a < b)  # was past.builtins.cmp
+   from functools import cmp_to_key
+   for key,value in sorted(list(substitutions.items()),key=cmp_to_key(lambda a,b:cmp(len(b[0]),len(a[0])))):
+     filename = re.sub("\\$(%s\\b|\\(%s\\))"%(key,key),"\n"+value+"\n",filename);

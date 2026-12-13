@@ -1,0 +1,17 @@
+Description: numpy.bool was removed in numpy 1.24 (24.04 has 1.26), so
+ baseline flagging in Calico.Flagger raised AttributeError. Use bool.
+Author: KERN packaging <packaging@kernsuite.info>
+---
+Index: meqtrees-cattery/Cattery/Calico/Flagger.py
+===================================================================
+--- meqtrees-cattery.orig/Cattery/Calico/Flagger.py
++++ meqtrees-cattery/Cattery/Calico/Flagger.py
+@@ -404,7 +404,7 @@ class Flagger (Timba.dmi.verbosity):
+         # get mask of matching baselines
+         if baselines:
+           # init mask of all-false
+-          rowmask = numpy.zeros(nrows,dtype=numpy.bool);
++          rowmask = numpy.zeros(nrows,dtype=bool);
+           a1 = ms.getcol('ANTENNA1',row0,nrows);
+           a2 = ms.getcol('ANTENNA2',row0,nrows);
+           # update mask

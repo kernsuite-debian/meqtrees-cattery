@@ -1,0 +1,171 @@
+Description: Make Purr optional and fix StefCal tiling for numpy >= 1.23
+ Calico imports Purr only to log processing steps, but Purr needs PyQt4,
+ which is not available on Ubuntu 24.04, so the calibration scripts failed
+ to load. Fall back to a no-op log pipe when Purr cannot be imported.
+ .
+ DataTiler indexed arrays with a list of slices; numpy only accepts a tuple
+ for multidimensional indexing.
+Author: KERN packaging <packaging@kernsuite.info>
+Forwarded: no
+Last-Update: 2026-11-27
+---
+diff --git a/Cattery/Calico/Flagger.py b/Cattery/Calico/Flagger.py
+index 1c4d3a3..8974ebf 100644
+--- a/Cattery/Calico/Flagger.py
++++ b/Cattery/Calico/Flagger.py
+@@ -10,7 +10,16 @@ import tempfile
+ import os
+ 
+ from Cattery import Meow
+-import Purr.Pipe
++try:
++  from Purr.Pipe import Pipe as PurrPipe
++except Exception:
++  # Purr needs PyQt4, which newer systems lack. Purr is only used for logging,
++  # so carry on without it.
++  class PurrPipe(object):
++    def __init__(self, *args, **kw):
++      pass
++    def __getattr__(self, name):
++      return lambda *args, **kw: self
+ import Timba.Apps
+ 
+ from Cattery.Meow.MSUtils import TABLE
+@@ -134,7 +143,7 @@ class Flagger (Timba.dmi.verbosity):
+       self.has_bitflags = 'BITFLAG' in ms.colnames();
+       self.flagsets = Meow.MSUtils.get_flagsets(ms);
+       self.dprintf(1,"flagsets are %s\n",self.flagsets.names());
+-      self.purrpipe = Purr.Pipe.Pipe(self.msname);
++      self.purrpipe = PurrPipe(self.msname);
+     return self.ms;
+     
+   def add_bitflags (self,wait=True,purr=True):
+diff --git a/Cattery/Calico/OMS/StefCal/DataTiler.py b/Cattery/Calico/OMS/StefCal/DataTiler.py
+index ecd89c2..f0db869 100644
+--- a/Cattery/Calico/OMS/StefCal/DataTiler.py
++++ b/Cattery/Calico/OMS/StefCal/DataTiler.py
+@@ -93,7 +93,8 @@ class DataTiler (object):
+     
+   def tile_subshape (self,x):
+     """Converts something of shape subshape into a subtiled_shape"""
+-    return x[self.tiling_slice] if not (numpy.isscalar(x) or x.size == 1) else x;
++    # numpy needs a tuple (not a list) of slices for multidimensional indexing
++    return x[tuple(self.tiling_slice)] if not (numpy.isscalar(x) or x.size == 1) else x;
+     
+   def reduce_tiles (self,x,method='sum'):
+     """reduces something of shape tiled_shape into a subshape by collapsing the M-axes""";
+diff --git a/Cattery/Calico/calico-flagger.py b/Cattery/Calico/calico-flagger.py
+index cbf5bd0..5abafa5 100644
+--- a/Cattery/Calico/calico-flagger.py
++++ b/Cattery/Calico/calico-flagger.py
+@@ -558,7 +558,16 @@ def _open_ms (msname):
+ mssel.when_changed(_open_ms);
+ 
+ 
+-import Purr.Pipe
++try:
++  from Purr.Pipe import Pipe as PurrPipe
++except Exception:
++  # Purr needs PyQt4, which newer systems lack. Purr is only used for logging,
++  # so carry on without it.
++  class PurrPipe(object):
++    def __init__(self, *args, **kw):
++      pass
++    def __getattr__(self, name):
++      return lambda *args, **kw: self
+ 
+ def _define_forest(ns,parent=None,**kw):
+   if run_purr:
+diff --git a/Cattery/Calico/calico-generic.py b/Cattery/Calico/calico-generic.py
+index 0383fdf..2759574 100644
+--- a/Cattery/Calico/calico-generic.py
++++ b/Cattery/Calico/calico-generic.py
+@@ -252,7 +252,16 @@ TDLCompileOptions(*meqmaker.compile_options());
+ 
+ # TDLCompileOption("include_inspectors","Include inspectors",True);
+ 
+-import Purr.Pipe
++try:
++  from Purr.Pipe import Pipe as PurrPipe
++except Exception:
++  # Purr needs PyQt4, which newer systems lack. Purr is only used for logging,
++  # so carry on without it.
++  class PurrPipe(object):
++    def __init__(self, *args, **kw):
++      pass
++    def __getattr__(self, name):
++      return lambda *args, **kw: self
+ 
+ def _define_forest(ns,parent=None,**kw):
+   if not mssel.msname:
+@@ -261,7 +270,7 @@ def _define_forest(ns,parent=None,**kw):
+     Timba.TDL.GUI.purr(mssel.msname+".purrlog",[mssel.msname,'.']);
+   # create Purr pipe
+   global purrpipe;
+-  purrpipe = Purr.Pipe.Pipe(mssel.msname);
++  purrpipe = PurrPipe(mssel.msname);
+ 
+   # setup contexts from MS
+   mssel.setup_observation_context(ns,prefer_baseline_uvw=True);
+diff --git a/Cattery/Calico/calico-stefcal.py b/Cattery/Calico/calico-stefcal.py
+index e058e73..93a7189 100644
+--- a/Cattery/Calico/calico-stefcal.py
++++ b/Cattery/Calico/calico-stefcal.py
+@@ -192,7 +192,16 @@ TDLCompileMenu("Enable visualizers",
+   toggle="stefcal_visualize");
+ TDLCompileOption("stefcal_verbose","Stefcal verbosity level",[0,1,2,3],more=int);
+ 
+-import Purr.Pipe
++try:
++  from Purr.Pipe import Pipe as PurrPipe
++except Exception:
++  # Purr needs PyQt4, which newer systems lack. Purr is only used for logging,
++  # so carry on without it.
++  class PurrPipe(object):
++    def __init__(self, *args, **kw):
++      pass
++    def __getattr__(self, name):
++      return lambda *args, **kw: self
+ 
+ def _define_forest(ns,parent=None,**kw):
+   if not mssel.msname:
+@@ -201,7 +210,7 @@ def _define_forest(ns,parent=None,**kw):
+     Timba.TDL.GUI.purr(mssel.msname+".purrlog",[mssel.msname,'.']);
+   # create Purr pipe
+   global purrpipe;
+-  purrpipe = Purr.Pipe.Pipe(mssel.msname);
++  purrpipe = PurrPipe(mssel.msname);
+ 
+   # setup contexts from MS
+   mssel.setup_observation_context(ns);
+diff --git a/Cattery/Calico/calico-wsrt-old.py b/Cattery/Calico/calico-wsrt-old.py
+index 86def70..0b43b67 100644
+--- a/Cattery/Calico/calico-wsrt-old.py
++++ b/Cattery/Calico/calico-wsrt-old.py
+@@ -251,7 +251,16 @@ TDLCompileOption("enable_inspectors","Enable extra visualization nodes (inspecto
+ # very important -- insert meqmaker's options properly
+ TDLCompileOptions(*meqmaker.compile_options());
+ 
+-import Purr.Pipe
++try:
++  from Purr.Pipe import Pipe as PurrPipe
++except Exception:
++  # Purr needs PyQt4, which newer systems lack. Purr is only used for logging,
++  # so carry on without it.
++  class PurrPipe(object):
++    def __init__(self, *args, **kw):
++      pass
++    def __getattr__(self, name):
++      return lambda *args, **kw: self
+ 
+ def _define_forest(ns,parent=None,**kw):
+   if not mssel.msname:
+@@ -260,7 +269,7 @@ def _define_forest(ns,parent=None,**kw):
+     Timba.TDL.GUI.purr(mssel.msname+".purrlog",[mssel.msname,'.']);
+   # create Purr pipe
+   global purrpipe;
+-  purrpipe = Purr.Pipe.Pipe(mssel.msname);
++  purrpipe = PurrPipe(mssel.msname);
+ 
+   # setup contexts from MS
+   mssel.setup_observation_context(ns);
