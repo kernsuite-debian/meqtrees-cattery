@@ -4,6 +4,7 @@ Priority: extra
 Maintainer: KERN packaging <packaging@kernsuite.info>
 Build-Depends: debhelper-compat (= 13),
                dh-python,
+               python3-setuptools,
                libqdbm-dev,
                casacore-data,
                python3-all,
