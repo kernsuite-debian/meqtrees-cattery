@@ -4,13 +4,11 @@ Priority: extra
 Maintainer: KERN packaging <packaging@kernsuite.info>
 Build-Depends: debhelper-compat (= 13),
                dh-python,
-               makems,
                libqdbm-dev,
                casacore-data,
                python3-all,
                python3-casacore,
                python3-astro-kittens,
-               python3-six,
                python3-meqtrees-timba
 Standards-Version: 4.7.2.0
 Homepage: https://github.com/ska-sa/meqtrees-cattery
@@ -20,13 +18,12 @@ Package: python3-meqtrees-cattery
 Architecture: any
 Depends: ${python3:Depends},
          ${misc:Depends},
-         python3-future,
-         python3-purr,
          python3-astro-tigger-lsm,
          python3-numpy,
          python3-astropy,
          python3-scipy,
          python3-meqtrees-timba
+Suggests: makems
 Description: Frameworks for simulation and calibration of radio interferometers
  MeqTrees is a software package for implementing Measurement Equations. This
  makes it uniquely suited for simulation and calibration of radioastronomical

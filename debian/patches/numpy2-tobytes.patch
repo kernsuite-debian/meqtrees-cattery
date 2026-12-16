@@ -1,0 +1,41 @@
+Description: ndarray.tostring() was removed in numpy 2.3; use tobytes().
+ Used when reading NEWSTAR (.MDL) sky models.
+Author: KERN packaging <packaging@kernsuite.info>
+---
+Index: meqtrees-cattery/Cattery/LSM/LSM.py
+===================================================================
+--- meqtrees-cattery.orig/Cattery/LSM/LSM.py
++++ meqtrees-cattery/Cattery/LSM/LSM.py
+@@ -1575,7 +1575,7 @@ class LSM:
+     #### read header -- 512 bytes
+     gfh=Timba.array.fromfile(ff,dtype=Timba.array.uint8,count=512)
+     ## type
+-    ftype=gfh[0:4].tostring()
++    ftype=gfh[0:4].tobytes()
+     ## length
+     fhlen=struct.unpack('i',gfh[4:8])
+     fhlen=fhlen[0]
+@@ -1583,18 +1583,18 @@ class LSM:
+     fver=struct.unpack('i',gfh[5:9])
+     fver=fver[0]
+     ### creation date
+-    crdate=gfh[12:23].tostring()
++    crdate=gfh[12:23].tobytes()
+     ### creation time
+-    crtime=gfh[23:28].tostring()
++    crtime=gfh[23:28].tobytes()
+     ### revision date
+-    rrdate=gfh[28:39].tostring()
++    rrdate=gfh[28:39].tobytes()
+     ### revision time
+-    rrtime=gfh[39:44].tostring()
++    rrtime=gfh[39:44].tobytes()
+     ### revision count
+     rcount=struct.unpack('i',gfh[44:48])
+     rcount=rcount[0]
+     #### node name
+-    nname=gfh[48:128].tostring()
++    nname=gfh[48:128].tobytes()
+ 
+     ### the remaining info is not needed
+ 
